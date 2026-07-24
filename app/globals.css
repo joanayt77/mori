@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #faf5ec;
+  --color-paper-deep: #f3ecdd;
+  --color-card: #fffcf5;
+  --color-ink: #3d3327;
+  --color-ink-soft: #6f6250;
+  --color-ink-faint: #9c8f7a;
+  --color-line: #e8dcc6;
+  --color-terra: #bf5f3c;
+  --color-terra-deep: #a34e2f;
+  --color-terra-soft: #f5e1d5;
+  --color-amber: #d9a441;
+  --color-amber-soft: #f6e9cd;
+  --color-sage: #5f7f52;
+  --color-sage-soft: #e5ecda;
+  --color-sky: #4f6f8f;
+  --color-sky-soft: #dfe8f0;
+  --color-clay: #a84b3f;
+  --color-clay-soft: #f3dcd6;
+  --color-plum: #7a5e93;
+  --color-plum-soft: #eae1f1;
+
+  --font-display: "Fraunces", "Georgia", serif;
+  --font-body: "Karla", "Segoe UI", sans-serif;
+  --font-hand: "Caveat", cursive;
+}
+
+html {
+  background: var(--color-paper);
+}
+
+body {
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  background-color: var(--color-paper);
+  background-image: radial-gradient(
+      ellipse 80% 60% at 50% -10%,
+      rgba(217, 164, 65, 0.09),
+      transparent
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.24 0 0 0 0 0.2 0 0 0 0 0.15 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-hand {
+  font-family: var(--font-hand);
+}
+
+::selection {
+  background: var(--color-amber-soft);
+}
+
+@keyframes mori-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-pop {
+  animation: mori-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+@keyframes mori-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(191, 95, 60, 0);
+  }
+  35% {
+    box-shadow: 0 0 0 6px rgba(191, 95, 60, 0.18);
+  }
+}
+
+.animate-glow {
+  animation: mori-glow 1.8s ease-out 2;
+}
+
+@keyframes mori-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.animate-float {
+  animation: mori-float 4.5s ease-in-out infinite;
+}
+
+.card-shadow {
+  box-shadow: 0 1px 2px rgba(61, 51, 39, 0.05), 0 6px 18px -8px rgba(61, 51, 39, 0.12);
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: var(--color-line);
+  border-radius: 3px;
+}
