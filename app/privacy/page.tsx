@@ -190,6 +190,24 @@ export default function PrivacyPage() {
       </section>
 
       {/* toggles + export + wipe */}
+      <section className="mt-10 rounded-2xl border border-sky/30 bg-sky-soft/40 p-5">
+        <h2 className="font-display text-xl font-semibold text-ink">How AI answers are processed</h2>
+        <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">
+          When DeepSeek is configured, asking Mori sends your question, recent chat context, and
+          visible Atlas entries to the DeepSeek API. Hidden entries are excluded. Mori keeps its
+          archive in this browser, but DeepSeek processes the submitted data under its own API
+          terms and privacy policy.
+        </p>
+        <a
+          href="https://platform.deepseek.com/downloads/DeepSeek%20Privacy%20Policy.html"
+          target="_blank"
+          rel="noreferrer"
+          className="mt-2 inline-block text-[12.5px] font-semibold text-sky underline decoration-dotted"
+        >
+          Read DeepSeek’s privacy policy →
+        </a>
+      </section>
+
       <section className="mt-10 grid gap-4 md:grid-cols-2">
         <div className="rounded-2xl border border-line bg-card p-5 card-shadow">
           <h3 className="font-display text-lg font-semibold text-ink">⏸ Pause memory</h3>

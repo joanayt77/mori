@@ -31,10 +31,33 @@ const BLOCK_ICONS: Record<string, string> = {
   next: "🧭",
 };
 
+function messageToHistory(message: ChatMessage): { role: "user" | "assistant"; content: string } | null {
+  if (message.role === "user" && message.text) {
+    return { role: "user", content: message.text };
+  }
+
+  if (message.role === "mori") {
+    if (message.text) return { role: "assistant", content: message.text };
+    if (message.answer) {
+      return {
+        role: "assistant",
+        content: [
+          message.answer.lead,
+          ...message.answer.blocks.flatMap((block) => block.points.map((point) => point.text)),
+        ].join("\n"),
+      };
+    }
+    if (message.ack) return { role: "assistant", content: message.ack.ackText };
+  }
+
+  return null;
+}
+
 export default function AskPage() {
   const { state, dispatch, correctSocial, correctGeneric } = useMemoryStore();
   const [input, setInput] = useState("");
   const [thinking, setThinking] = useState(false);
+  const [answerMode, setAnswerMode] = useState<"deepseek" | "fallback" | null>(null);
   const [correctingEntry, setCorrectingEntry] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
@@ -42,21 +65,43 @@ export default function AskPage() {
   const scrollDown = () =>
     setTimeout(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 80);
 
-  const ask = (label: string, promptId?: string) => {
+  const ask = async (label: string, promptId?: string) => {
     const id = promptId ?? matchPrompt(label, state.socialCorrected);
     const userMsg: ChatMessage = { id: nextId(), role: "user", text: label };
     dispatch({ type: "pushChat", messages: [userMsg] });
     setThinking(true);
     scrollDown();
-    setTimeout(() => {
-      const answer = buildAnswer(id, state);
+
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: label,
+          entries: state.entries.filter((entry) => !entry.hidden),
+          preferences: state.prefs,
+          history: state.chat.slice(-8).map(messageToHistory).filter(Boolean),
+        }),
+      });
+      if (!response.ok) throw new Error("Model unavailable");
+
+      const payload = (await response.json()) as { answer?: ReturnType<typeof buildAnswer> };
+      if (!payload.answer) throw new Error("Invalid model response");
       dispatch({
         type: "pushChat",
-        messages: [{ id: nextId(), role: "mori", answer }],
+        messages: [{ id: nextId(), role: "mori", answer: payload.answer }],
       });
+      setAnswerMode("deepseek");
+    } catch {
+      dispatch({
+        type: "pushChat",
+        messages: [{ id: nextId(), role: "mori", answer: buildAnswer(id, state) }],
+      });
+      setAnswerMode("fallback");
+    } finally {
       setThinking(false);
       scrollDown();
-    }, 900);
+    }
   };
 
   const confirmPoint = (entryId: string) => {
@@ -109,6 +154,10 @@ export default function AskPage() {
           Mori answers only from your archive — never from thin air. Each answer separates
           what it noticed, the evidence, its uncertainty, rival explanations, and what to
           watch next. Tap any <span className="rounded-full border border-sky/30 bg-sky-soft px-1.5 text-[11px] font-semibold text-sky">🗂 chip</span> to inspect the memory behind a claim.
+        </p>
+        <p className="mx-auto mt-2 max-w-lg text-[11px] leading-relaxed text-ink-faint">
+          When configured, DeepSeek receives your question and visible Atlas entries to compose
+          this answer. Hidden entries are never sent.
         </p>
       </div>
 
@@ -236,6 +285,13 @@ export default function AskPage() {
             Ask
           </button>
         </form>
+        {answerMode && (
+          <p className={`mt-2 text-center text-[11px] ${answerMode === "deepseek" ? "text-sage" : "text-amber"}`}>
+            {answerMode === "deepseek"
+              ? "DeepSeek answer · grounded in your Atlas"
+              : "DeepSeek unavailable · showing Mori’s built-in archive answer"}
+          </p>
+        )}
         {state.chat.length > 0 && (
           <button
             onClick={() => dispatch({ type: "clearChat" })}
